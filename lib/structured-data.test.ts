@@ -66,7 +66,7 @@ describe("homeStructuredData", () => {
       "〒417-0051 静岡県富士市吉原2丁目8番21-2号",
     );
     expect(business.geo).toMatchObject({ "@type": "GeoCoordinates" });
-    expect(business.priceRange).toBe("¥550〜");
+    expect(business.priceRange).toBe("165円〜");
   });
 
   it("サイト名は店舗情報を発行元として結び付ける", () => {

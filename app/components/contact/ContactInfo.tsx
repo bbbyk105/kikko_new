@@ -44,7 +44,7 @@ export default function ContactInfo() {
       <div className="mt-12 p-8 bg-[#F7F6F3]">
         <p className="text-xs tracking-wider text-[#8A8A8A] mb-3">ご予約をご希望の方</p>
         <p className="text-sm text-[#6B6B6B] leading-relaxed mb-6">
-          ビジター利用・会議室・貸切のご予約は、空き状況を見ながら予約フォームからお申し込みいただけます。
+          スペース利用・会議室・貸切のご予約は、空き状況を見ながら予約フォームからお申し込みいただけます。
         </p>
         <ArrowLink href={primaryActions.reserve.href}>予約フォームへ</ArrowLink>
       </div>
