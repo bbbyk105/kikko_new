@@ -523,7 +523,7 @@ export const reserveData = {
     },
   ],
   types: [
-    { value: "visitor", label: "ビジター利用", description: "お試し利用", requiresPeople: false },
+    { value: "visitor", label: "スペース利用", description: "時間単位・1日単位のご利用", requiresPeople: false },
     { value: "coworking", label: "コワーキング利用", description: "定期利用", requiresPeople: false },
     { value: "kids", label: "キッズスペース利用", description: "お子様連れでのご利用", requiresPeople: false },
     { value: "meeting", label: "会議室予約", description: "打ち合わせ・セミナー", requiresPeople: false },
@@ -556,13 +556,13 @@ export const reserveData = {
   cancelDeadlineTime: CANCEL_DEADLINE_TIME,
   notes: [
     "ご予約確定後、担当者より確認のご連絡をいたします",
-    `キャンセルは前日${CANCEL_DEADLINE_TIME}まで、予約受付メールのリンクまたはマイページから承ります。それ以降はお電話でご連絡ください`,
-    "日時の変更はお電話にて承ります",
+    "キャンセル料金は、ご予約の3日前まで無料、2日前から前日は利用料金の50％、当日は100％です。お支払い済みの料金は原則返金いたしません",
+    "キャンセルは予約受付メールのリンクまたはマイページから承ります。受付の締切を過ぎた場合や日時の変更は、お電話でもご連絡いただけます",
   ],
   /** ご予約の確認・キャンセルページ、マイページの注意書き */
   manageNotes: [
-    `Web でのキャンセルは、ご利用日の前日${CANCEL_DEADLINE_TIME}まで承ります`,
-    `前日${CANCEL_DEADLINE_TIME}以降のキャンセルや、日時の変更はお電話（${siteConfig.phone}）でご連絡ください`,
+    "キャンセル料金は、ご予約の3日前まで無料、2日前から前日は利用料金の50％、当日は100％です。お支払い済みの料金は原則返金いたしません",
+    `Web でのキャンセルは、ご予約確認ページに表示される締切まで承ります。締切を過ぎた場合や日時の変更は、お電話（${siteConfig.phone}）でもご連絡いただけます`,
     "マイページには、ご予約時のメールアドレスでログインできます（パスワードは不要です）",
   ],
 };
