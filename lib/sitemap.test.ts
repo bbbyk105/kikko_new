@@ -24,7 +24,7 @@ describe("sitemap", () => {
 
   it("各 URL に内容の更新日を付ける", () => {
     for (const entry of entries) {
-      expect(entry.lastModified).toBe("2026-10-22");
+      expect(entry.lastModified).toBe("2026-12-01");
     }
   });
 });
