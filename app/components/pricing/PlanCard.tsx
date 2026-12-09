@@ -62,7 +62,7 @@ export default function PlanCard({ plan, surface = "base", showCta = true }: Pla
       <div>
         <BlockLabel className="mb-3">{plan.nameEn}</BlockLabel>
         <CardTitle className="mb-5">{plan.name}</CardTitle>
-        <p className="flex items-baseline gap-1">
+        <p className="flex flex-wrap items-baseline gap-x-1">
           <span className="font-[var(--font-cormorant)] text-[2.75rem] text-[#2C2C2C] leading-none tracking-tight">
             {plan.price}
           </span>
