@@ -60,7 +60,7 @@ export default function CancelSection({
     case "closed":
       return (
         <p className="text-sm text-[#6B6B6B] text-center leading-relaxed">
-          Web でのキャンセル受付は {r.cancelDeadlineLabel} で終了しました。
+          Web でのお手続きの受付は {r.cancelDeadlineLabel} で終了しました。
           <br />
           キャンセルや日時の変更は、お電話（{phoneLink}）でご連絡ください。
         </p>
@@ -70,8 +70,10 @@ export default function CancelSection({
       if (!confirming) {
         return (
           <div className="text-center">
-            <p className="text-sm text-[#6B6B6B] mb-6">
-              Web でのキャンセルは {r.cancelDeadlineLabel} まで承ります。
+            <p className="text-sm text-[#6B6B6B] mb-6 leading-relaxed">
+              Web でキャンセルのお手続きができるのは {r.cancelDeadlineLabel} までです。
+              <br />
+              それ以降のキャンセルや日時の変更は、お電話（{phoneLink}）でご連絡ください。
             </p>
             <button type="button" onClick={() => setConfirming(true)} className={secondaryButtonClass}>
               このご予約をキャンセルする

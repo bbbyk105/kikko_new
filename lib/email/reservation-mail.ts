@@ -1,6 +1,6 @@
 import { siteConfig } from "@/app/data/site";
 import type { ReservationInput } from "@/app/actions/reservation";
-import { cancelDeadlineLabelOf, type ManagedReservation } from "@/lib/reservation-manage";
+import type { ManagedReservation } from "@/lib/reservation-manage";
 import { reserveTypeLabel } from "@/lib/reserve-flow";
 
 export type MailContent = { subject: string; text: string };
@@ -21,12 +21,13 @@ export function signatureLines(): string[] {
 }
 
 /** 「ご予約の確認・キャンセル」の案内（予約受付・確定・変更のメールに載せる） */
-export function manageLinkLines(links: NonNullable<CustomerLinks>, cancelDeadlineLabel: string): string[] {
+export function manageLinkLines(links: NonNullable<CustomerLinks>): string[] {
   return [
     "■ ご予約の確認・キャンセル",
     "下記のページから、ご予約内容の確認とキャンセルができます。",
     links.manageUrl,
-    `※ Web でのキャンセルは ${cancelDeadlineLabel} まで承ります。それ以降のキャンセルや日時の変更は、お電話（${siteConfig.phone}）でご連絡ください。`,
+    "※ キャンセル料金は、ご予約の3日前まで無料、2日前から前日は利用料金の50％、当日は100％です。お支払い済みの料金は原則返金いたしません。",
+    `※ Web での手続きの締切は、ご予約確認ページに表示されます。締切を過ぎた場合や日時の変更は、お電話（${siteConfig.phone}）でご連絡ください。`,
     `※ ほかのご予約もまとめて見るときは、マイページ（${links.mypageUrl}）にご予約時のメールアドレスでログインしてください。`,
   ];
 }
@@ -62,7 +63,7 @@ export function reservationReceivedCustomerMail(
       input.message?.trim() || "（未入力）",
       RULE,
       "",
-      ...(links ? [...manageLinkLines(links, cancelDeadlineLabelOf(input.date)), ""] : []),
+      ...(links ? [...manageLinkLines(links), ""] : []),
       ...signatureLines(),
     ].join("\n"),
   };
@@ -180,7 +181,7 @@ export function storeNoticeMail(kind: StoreNoticeKind, r: ManagedReservation, li
       ...(kind === "cancelled" ? [] : [`ステータス: ${r.statusLabel}`]),
       RULE,
       "",
-      ...(showLinks ? [...manageLinkLines(links, r.cancelDeadlineLabel), ""] : []),
+      ...(showLinks ? [...manageLinkLines(links), ""] : []),
       ...signatureLines(),
     ].join("\n"),
   };

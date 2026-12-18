@@ -27,11 +27,17 @@ const LINKS = {
 };
 
 describe("manageLinkLines", () => {
-  it("予約確認リンク・キャンセル締切・マイページを載せる", () => {
-    const text = manageLinkLines(LINKS, reservation.cancelDeadlineLabel).join("\n");
+  it("予約確認リンク・キャンセル規定・マイページを載せる", () => {
+    const text = manageLinkLines(LINKS).join("\n");
     expect(text).toContain(LINKS.manageUrl);
-    expect(text).toContain("10月2日(金) 17:00 まで");
+    expect(text).toContain("3日前まで無料");
+    expect(text).toContain("当日は100％");
     expect(text).toContain(LINKS.mypageUrl);
+  });
+
+  it("前日 17:00 などの締切時刻をキャンセル規定として載せない", () => {
+    const text = manageLinkLines(LINKS).join("\n");
+    expect(text).not.toContain("17:00 まで");
   });
 });
 
@@ -47,11 +53,11 @@ describe("reservationReceivedCustomerMail", () => {
     message: "プロジェクターを使いたいです",
   };
 
-  it("利用種別を日本語で出し、確認・キャンセルのリンクと締切を載せる", () => {
+  it("利用種別を日本語で出し、確認・キャンセルのリンクと規定を載せる", () => {
     const { text } = reservationReceivedCustomerMail(input, reservation.id, LINKS);
     expect(text).toContain("利用種別: 会議室予約");
     expect(text).toContain(LINKS.manageUrl);
-    expect(text).toContain("10月2日(金) 17:00 まで");
+    expect(text).toContain("3日前まで無料");
     expect(text).not.toContain("人数");
   });
 

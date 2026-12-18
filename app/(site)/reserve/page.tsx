@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata(
   "/reserve",
   "ご予約",
-  `富士市吉原の${brandWithReading}のご予約。ビジター利用、会議室、貸切をウェブから申し込めます。`,
+  `富士市吉原の${brandWithReading}のご予約。スペース利用、会議室、貸切をウェブから申し込めます。`,
 );
 
 export default function ReservePage() {

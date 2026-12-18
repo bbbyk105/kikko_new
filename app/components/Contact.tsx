@@ -19,7 +19,7 @@ export default function Contact() {
               ご予約
             </SectionHeading>
             <LeadText className="mb-10">
-              ビジター利用、会議室予約、
+              スペース利用、会議室予約、
               <br className="hidden sm:block" />
               貸切利用のご予約を承ります。
             </LeadText>
