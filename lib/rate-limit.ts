@@ -13,8 +13,12 @@ function limiters(): { EMAIL_SEND_LIMITER?: RateLimiter; IP_SEND_LIMITER?: RateL
   }
 }
 
+/** 回数制限を超えたときに画面に出す文言 */
+export const EMAIL_SEND_LIMIT_ERROR =
+  "短い時間に続けて送信されました。1分ほどおいてから、もう一度お試しください。";
+
 /**
- * メール送信を伴う操作（ログイン用リンクなど）の回数制限。
+ * メール送信を伴う操作（ログイン用リンク・お問い合わせ・予約）の回数制限。三つで同じ枠を数える。
  * 第三者が他人のメールアドレス宛に連続で送りつけたり、送信枠を使い切ったりするのを防ぐ。
  */
 export async function allowEmailSend(email: string): Promise<boolean> {

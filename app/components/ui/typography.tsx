@@ -229,47 +229,6 @@ export function SectionHeader({
 }
 
 // ============================================
-// Hero Header Block - Hero専用統合
-// ============================================
-interface HeroHeaderProps {
-  eyebrow?: string;
-  title: ReactNode;
-  description?: string;
-  theme?: "light" | "dark";
-  titleId?: string;
-  className?: string;
-}
-
-export function HeroHeader({
-  eyebrow,
-  title,
-  description,
-  theme = "light",
-  titleId,
-  className,
-}: HeroHeaderProps) {
-  return (
-    <header className={cn("hero-header", className)}>
-      {eyebrow && (
-        <Eyebrow theme={theme} className="hero-eyebrow">
-          {eyebrow}
-        </Eyebrow>
-      )}
-
-      <DisplayHeading id={titleId} theme={theme}>
-        {title}
-      </DisplayHeading>
-
-      {description && (
-        <LeadText theme={theme} maxWidth="default" className="hero-lead">
-          {description}
-        </LeadText>
-      )}
-    </header>
-  );
-}
-
-// ============================================
 // Block Label - Contact/Footer内の小見出し
 // ============================================
 interface BlockLabelProps {

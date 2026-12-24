@@ -17,19 +17,28 @@ const inquiryTypeValues = inquiryTypeOptions.map((o) => o.value) as [
   ...InquiryType[],
 ];
 
-/** クライアントの入力チェックとサーバーアクションで同じスキーマを使う */
+/** クライアントの入力チェックとサーバーアクションで同じスキーマを使う。長さの上限は予約フォーム（reservation.ts）と同じ */
 export const contactSchema = z.object({
-  name: z.string().trim().min(1, "お名前を入力してください"),
+  name: z
+    .string()
+    .trim()
+    .min(1, "お名前を入力してください")
+    .max(100, "お名前は100文字以内で入力してください"),
   email: z
     .string()
     .trim()
     .min(1, "メールアドレスを入力してください")
+    .max(254, "メールアドレスが長すぎます")
     .email("正しいメールアドレスを入力してください"),
-  phone: z.string().optional(),
+  phone: z.string().trim().max(30, "電話番号は30文字以内で入力してください").optional(),
   inquiryType: z.enum(inquiryTypeValues, {
     message: "お問い合わせ種別を選択してください",
   }),
-  message: z.string().trim().min(1, "お問い合わせ内容を入力してください"),
+  message: z
+    .string()
+    .trim()
+    .min(1, "お問い合わせ内容を入力してください")
+    .max(2000, "お問い合わせ内容は2000文字以内で入力してください"),
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;

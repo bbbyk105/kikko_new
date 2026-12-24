@@ -9,6 +9,7 @@ import {
 } from "@/lib/email/config";
 import { sendResendEmail } from "@/lib/email/resend";
 import { reservationReceivedCustomerMail } from "@/lib/email/reservation-mail";
+import { allowEmailSend, EMAIL_SEND_LIMIT_ERROR } from "@/lib/rate-limit";
 import { customerLinksFor } from "@/lib/reservation-service";
 import {
   earlierWebBookingConflicts,
@@ -226,6 +227,11 @@ export async function createReservation(
     // カレンダーを開いてから送信するまでの間に埋まっていないか（画面の空き枠だけに頼らない）
     if (findWebBookingConflicts(input, await sameDayReservations(input.date)).length > 0) {
       return { success: false, error: SLOT_TAKEN_ERROR };
+    }
+
+    // 保存すると、入力されたアドレスへ控えのメールが出て枠も埋まる。埋まっていて選び直した分は数えない
+    if (!(await allowEmailSend(input.email))) {
+      return { success: false, error: EMAIL_SEND_LIMIT_ERROR };
     }
 
     const { data, error } = await getSupabase()

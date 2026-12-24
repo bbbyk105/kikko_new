@@ -1,18 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "placehold.co",
-      },
-    ],
-  },
   async redirects() {
     // 正規ドメイン以外は worxmtfuji.com へ（worksmtfuji.com は綴り違い対策で保持）
     // トップページは別ルールにする。OpenNext は "/:path*" が "/" にマッチすると

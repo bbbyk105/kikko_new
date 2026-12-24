@@ -7,7 +7,7 @@ import { currentCustomerEmail, LOGIN_LINK_TTL_MINUTES, loginUrlFor } from "@/lib
 import { customerReplyTo, notificationFrom } from "@/lib/email/config";
 import { sendResendEmail } from "@/lib/email/resend";
 import { loginLinkMail } from "@/lib/email/reservation-mail";
-import { allowEmailSend } from "@/lib/rate-limit";
+import { allowEmailSend, EMAIL_SEND_LIMIT_ERROR } from "@/lib/rate-limit";
 import { verifyHuman } from "@/lib/turnstile";
 import {
   toManagedReservation,
@@ -66,10 +66,7 @@ export async function requestLoginLink(
   }
 
   if (!(await allowEmailSend(address))) {
-    return {
-      success: false,
-      error: "短い時間に続けて送信されました。1分ほどおいてから、もう一度お試しください。",
-    };
+    return { success: false, error: EMAIL_SEND_LIMIT_ERROR };
   }
 
   try {
