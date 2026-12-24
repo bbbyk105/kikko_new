@@ -39,6 +39,36 @@ describe("validateContact", () => {
       expect(result.errors.email).toBe("正しいメールアドレスを入力してください");
     }
   });
+
+  // 控えのメールにそのまま載るので、予約フォームと同じ長さで止める
+  it("長すぎる入力は項目ごとにメッセージを返す", () => {
+    const result = validateContact({
+      ...valid,
+      name: "あ".repeat(101),
+      email: `${"a".repeat(250)}@example.com`,
+      phone: "0".repeat(31),
+      message: "あ".repeat(2001),
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.errors).toEqual({
+        name: "お名前は100文字以内で入力してください",
+        email: "メールアドレスが長すぎます",
+        phone: "電話番号は30文字以内で入力してください",
+        message: "お問い合わせ内容は2000文字以内で入力してください",
+      });
+    }
+  });
+
+  it("上限ちょうどは通す", () => {
+    const result = validateContact({
+      ...valid,
+      name: "あ".repeat(100),
+      phone: "0".repeat(30),
+      message: "あ".repeat(2000),
+    });
+    expect(result.success).toBe(true);
+  });
 });
 
 describe("inquiryTypeLabel", () => {

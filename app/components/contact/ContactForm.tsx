@@ -107,15 +107,16 @@ export default function ContactForm({ aside, initialType }: ContactFormProps) {
             />
           </FormField>
 
-          <FormField id="phone" label="電話番号">
+          <FormField id="phone" label="電話番号" error={errors.phone}>
             <input
               type="tel"
               id="phone"
               name="phone"
               value={values.phone}
               onChange={handleChange}
-              className={fieldClassName()}
+              className={fieldClassName(!!errors.phone)}
               placeholder="090-1234-5678"
+              {...fieldA11yProps("phone", errors.phone)}
             />
           </FormField>
 

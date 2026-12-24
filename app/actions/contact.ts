@@ -1,7 +1,9 @@
 "use server";
 
 import { siteConfig } from "@/app/data/site";
+import { customerCopyEnabled, customerReplyTo, notificationFrom } from "@/lib/email/config";
 import { sendResendEmail } from "@/lib/email/resend";
+import { allowEmailSend, EMAIL_SEND_LIMIT_ERROR } from "@/lib/rate-limit";
 import { verifyHuman } from "@/lib/turnstile";
 import {
   contactSchema,
@@ -12,10 +14,6 @@ import {
 export type ContactResult =
   | { success: true }
   | { success: false; error: string };
-
-function notifyFrom(): string | undefined {
-  return process.env.RESEND_FROM ?? process.env.RESERVATION_EMAIL_FROM;
-}
 
 /**
  * 管理者向け通知の宛先（DBは使わずメールのみ）。
@@ -43,14 +41,6 @@ function notifyToRecipients(): string[] {
   return out;
 }
 
-function customerReplyTo(): string {
-  return process.env.RESEND_REPLY_TO ?? siteConfig.email;
-}
-
-function customerCopyEnabled(): boolean {
-  return process.env.RESEND_CUSTOMER_COPY !== "false";
-}
-
 async function sendCustomerContactConfirmation(data: {
   name: string;
   email: string;
@@ -62,7 +52,7 @@ async function sendCustomerContactConfirmation(data: {
     return;
   }
 
-  const from = notifyFrom();
+  const from = notificationFrom();
   if (!from) {
     return;
   }
@@ -130,12 +120,17 @@ export async function submitContactInquiry(
   if (!human.ok) return { success: false, error: human.error };
 
   const data = parsed.data;
-  const from = notifyFrom();
+  const from = notificationFrom();
   if (!from) {
     return {
       success: false,
       error: "メール送信が設定されていません。管理者にお問い合わせください。",
     };
+  }
+
+  // 控えのメールは入力されたアドレスへ送るので、他人宛に続けて送りつけられないようにする
+  if (!(await allowEmailSend("contact", data.email))) {
+    return { success: false, error: EMAIL_SEND_LIMIT_ERROR };
   }
 
   const typeLabel = inquiryTypeLabel(data.inquiryType);
