@@ -204,17 +204,23 @@ const planCtas = {
  * 金額はすべて書類（会員申込書・レンタルスペース利用申込書）に基づく税込価格。
  * 書類に記載のない金額（有料会員の月会費本体・入会金額など）は置かず「お問い合わせ」とする。
  */
+/** スペース利用の最低料金（1時間・税込。コワーキング 無償・10人まで）。会員区分で変わるので必ず並べて出す */
+const SPACE_PRICE_FROM = { paid: "165円", free: "330円" };
+
+/** 検索エンジン向けの価格帯（LocalBusiness の priceRange） */
+export const priceRange = `有料会員 ${SPACE_PRICE_FROM.paid}〜 / 無料会員 ${SPACE_PRICE_FROM.free}〜（1時間・税込）`;
+
 export const pricingPlans = [
   {
     id: "space",
     name: "スペース利用",
     nameEn: "Space",
-    price: "165円",
-    unit: "/ 1時間〜（税込）",
+    price: SPACE_PRICE_FROM.paid,
+    unit: "/ 1時間〜（有料会員・税込）",
     description:
       "コワーキング・ギャラリー・レンタルスペース・マルシェなど。時間単位・日単位でご利用いただけます。",
     features: [
-      "有料会員／無料会員で料金が異なります",
+      `無料会員は${SPACE_PRICE_FROM.free}／1時間〜（税込）`,
       "無償（展示など）／有償（物販あり）で変動",
       "ご利用日の3か月前からお申込み可",
     ],
@@ -289,7 +295,7 @@ export const pricingPageData = {
   /** 会員オプション（会員申込書） */
   memberOptions: {
     title: "会員オプションについて",
-    lead: "有料会員の月会費本体は、会員申込書に記載がありません。月会費についてはお問い合わせください。",
+    lead: "会員の方が追加でお申し込みいただけるオプションです。有料会員の月会費は、お問い合わせください。",
     rows: [
       {
         option: "住所利用",
@@ -304,7 +310,7 @@ export const pricingPageData = {
       {
         option: "ポスト利用",
         price: "5,500円 / 月",
-        note: "受取の対象範囲（郵便物のみか、宅配便を含むか）は書類に明記がないため、詳細はお問い合わせください。配送会社等からの荷物の受取りはお受けしておりません。",
+        note: "お受け取りできる郵便物の範囲は、お申し込みの前にお問い合わせください。配送会社等からの荷物の受取りはお受けしておりません。",
       },
     ],
     notes: [
@@ -354,13 +360,13 @@ export const pricingPageData = {
   },
   /** ご利用にあたって（料金・税・営業時間・支払い・駐車場など） */
   usageNotes: [
-    "スペース料金および会員オプションの価格は、各書類で税込と記載されています。",
+    "スペース料金と会員オプションの価格は、すべて税込です。",
     "営業時間は平日・土日祝とも 9:00〜18:00 です。年末年始休暇、臨時休業等があります。",
     "スペース利用の延長は、利用時間終了までにご確認ください。ご予約状況によりお受けできない場合があり、延長分は追加使用料を申し受けます。",
     "スペース料金の支払い方法は原則前払い（現金・クレジットカード・電子マネー）です。後払い（請求書など）は要相談です。",
     "専用駐車場はありません。近隣の有料駐車場をご利用ください。",
     "荷物の一時預かりはできません。外出の際は無料ロッカーをご利用ください。",
-    "配送会社等からの荷物の受取りはお受けしておりません（利用規約兼同意書）。",
+    "配送会社等からの荷物の受取りはお受けしておりません。",
     "郵便物の転送は行っておりません。電話の転送も行っておりません。",
   ],
   /** レンタルオフィス契約の条件（レンタルオフィス契約書） */
@@ -437,6 +443,10 @@ export const spacePageData = {
 /** Web でのキャンセル締切（利用日の前日のこの時刻・日本時間） */
 const CANCEL_DEADLINE_TIME = "17:00";
 
+/** キャンセル料金の決まり。予約フォーム・確認ページ・メールで同じ文を使う */
+export const CANCEL_FEE_POLICY =
+  "キャンセル料金は、ご予約の3日前まで無料、2日前から前日は利用料金の50％、当日は100％です。お支払い済みの料金は原則返金いたしません";
+
 export const faqItems = [
   {
     id: "visitor",
@@ -472,7 +482,7 @@ export const faqItems = [
     id: "address",
     question: "住所登録サービスは使えますか？",
     answer:
-      "はい、住所利用（3,300円／月・税込）、法人登記向けの登記利用（11,000円／月・税込）、ポスト利用（5,500円／月・税込）のオプションをご用意しています。ポスト利用の受取対象範囲（郵便物のみか、宅配便を含むか）は書類に明記がないためお問い合わせください。郵便物の転送は行っておりません。",
+      "はい、住所利用（3,300円／月・税込）、法人登記向けの登記利用（11,000円／月・税込）、ポスト利用（5,500円／月・税込）のオプションをご用意しています。ポスト利用でお受け取りできる郵便物の範囲は、お申し込みの前にお問い合わせください。郵便物の転送は行っておりません。",
   },
   {
     id: "payment",
@@ -523,8 +533,8 @@ export const reserveData = {
     },
   ],
   types: [
-    { value: "visitor", label: "スペース利用", description: "時間単位・1日単位のご利用", requiresPeople: false },
-    { value: "coworking", label: "コワーキング利用", description: "定期利用", requiresPeople: false },
+    { value: "visitor", label: "スペース利用", description: "展示・物販などでのご利用", requiresPeople: false },
+    { value: "coworking", label: "コワーキング利用", description: "お仕事や作業でのご利用", requiresPeople: false },
     { value: "kids", label: "キッズスペース利用", description: "お子様連れでのご利用", requiresPeople: false },
     { value: "meeting", label: "会議室予約", description: "打ち合わせ・セミナー", requiresPeople: false },
     { value: "private", label: "貸切利用", description: "終日貸切・80名まで", requiresPeople: true },
@@ -556,12 +566,12 @@ export const reserveData = {
   cancelDeadlineTime: CANCEL_DEADLINE_TIME,
   notes: [
     "ご予約確定後、担当者より確認のご連絡をいたします",
-    "キャンセル料金は、ご予約の3日前まで無料、2日前から前日は利用料金の50％、当日は100％です。お支払い済みの料金は原則返金いたしません",
+    CANCEL_FEE_POLICY,
     "キャンセルは予約受付メールのリンクまたはマイページから承ります。受付の締切を過ぎた場合や日時の変更は、お電話でもご連絡いただけます",
   ],
   /** ご予約の確認・キャンセルページ、マイページの注意書き */
   manageNotes: [
-    "キャンセル料金は、ご予約の3日前まで無料、2日前から前日は利用料金の50％、当日は100％です。お支払い済みの料金は原則返金いたしません",
+    CANCEL_FEE_POLICY,
     `Web でのキャンセルは、ご予約確認ページに表示される締切まで承ります。締切を過ぎた場合や日時の変更は、お電話（${siteConfig.phone}）でもご連絡いただけます`,
     "マイページには、ご予約時のメールアドレスでログインできます（パスワードは不要です）",
   ],
@@ -610,7 +620,7 @@ export const spaceDetails: Record<string, SpaceDetail> = {
         value: `${siteConfig.hours.regular}（最終入館 ${siteConfig.hours.lastEntry}）`,
       },
       { label: "延長利用", value: siteConfig.hours.extension },
-      { label: "料金", value: "165円/時間〜（税込・会員区分により異なる）" },
+      { label: "料金", value: `有料会員 ${SPACE_PRICE_FROM.paid}/時間〜、無料会員 ${SPACE_PRICE_FROM.free}/時間〜（税込）` },
       { label: "設備", value: "高速Wi-Fi・電源" },
       { label: "印刷", value: "プリンター・スキャナー常設" },
       { label: "飲食", value: "持ち込み可（セルフドリンクは100円/1名）" },
@@ -770,7 +780,7 @@ export const spaceDetails: Record<string, SpaceDetail> = {
       {
         title: "住所利用・ポスト利用",
         description:
-          "名刺やWebサイトに載せる事業所住所としてご利用いただけます。ポスト利用の受取対象範囲（郵便物のみか、宅配便を含むか）は書類に明記がないため、お問い合わせください。",
+          "名刺やWebサイトに載せる事業所住所としてご利用いただけます。ポスト利用でお受け取りできる郵便物の範囲は、お申し込みの前にお問い合わせください。",
       },
       {
         title: "転送・荷物のお預かりについて",

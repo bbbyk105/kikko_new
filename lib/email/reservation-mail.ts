@@ -1,4 +1,4 @@
-import { siteConfig } from "@/app/data/site";
+import { CANCEL_FEE_POLICY, siteConfig } from "@/app/data/site";
 import type { ReservationInput } from "@/app/actions/reservation";
 import type { ManagedReservation } from "@/lib/reservation-manage";
 import { reserveTypeLabel } from "@/lib/reserve-flow";
@@ -26,7 +26,7 @@ export function manageLinkLines(links: NonNullable<CustomerLinks>): string[] {
     "■ ご予約の確認・キャンセル",
     "下記のページから、ご予約内容の確認とキャンセルができます。",
     links.manageUrl,
-    "※ キャンセル料金は、ご予約の3日前まで無料、2日前から前日は利用料金の50％、当日は100％です。お支払い済みの料金は原則返金いたしません。",
+    `※ ${CANCEL_FEE_POLICY}。`,
     `※ Web での手続きの締切は、ご予約確認ページに表示されます。締切を過ぎた場合や日時の変更は、お電話（${siteConfig.phone}）でご連絡ください。`,
     `※ ほかのご予約もまとめて見るときは、マイページ（${links.mypageUrl}）にご予約時のメールアドレスでログインしてください。`,
   ];

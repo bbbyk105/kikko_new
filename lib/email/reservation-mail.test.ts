@@ -19,6 +19,7 @@ const reservation: ManagedReservation = {
   statusLabel: "確認中",
   cancelState: "cancellable",
   cancelDeadlineLabel: "10月2日(金) 17:00",
+  cancelFeeLabel: "利用料金の50％",
 };
 
 const LINKS = {

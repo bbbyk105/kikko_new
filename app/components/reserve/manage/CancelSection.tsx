@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle } from "lucide-react";
-import { primaryActions, siteConfig } from "@/app/data/site";
+import { CANCEL_FEE_POLICY, primaryActions, siteConfig } from "@/app/data/site";
 import { ArrowLink } from "@/app/components/ui/arrow-link";
 import type { ManagedReservation } from "@/lib/reservation-manage";
 import { secondaryButtonClass } from "../buttons";
@@ -89,6 +89,12 @@ export default function CancelSection({
             <br className="hidden sm:inline" />
             あらためてご利用の際は、もう一度ご予約ください。
           </p>
+          <div className="mb-6">
+            <p className="text-sm text-[#2C2C2C] font-medium mb-2">
+              本日のキャンセル料金: {r.cancelFeeLabel}
+            </p>
+            <p className="text-[12px] text-[#6B6B6B] leading-relaxed">{CANCEL_FEE_POLICY}。</p>
+          </div>
 
           {error && (
             <p role="alert" className="mb-6 p-4 bg-[#FDF2F2] border border-[#B85C5C] text-[#B85C5C] text-sm">
