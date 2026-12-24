@@ -30,7 +30,7 @@ const contact = {
 /** 貸切は時間を持たないので、今日でも「過ぎた時間」にならない */
 const reservation = {
   type: "private",
-  date: todayJst(),
+  date: "",
   time: null,
   peopleCount: null,
   name: "山田 太郎",
@@ -44,6 +44,8 @@ const savedFrom = process.env.RESEND_FROM;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  // 読み込み時に決めると、日付が変わる時刻をまたいだときに過去の日付になる
+  reservation.date = todayJst();
   process.env.RESEND_FROM = "test <noreply@example.com>";
   jest.mocked(verifyHuman).mockResolvedValue({ ok: true });
   jest.mocked(allowEmailSend).mockResolvedValue(true);

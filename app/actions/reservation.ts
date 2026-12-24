@@ -230,7 +230,7 @@ export async function createReservation(
     }
 
     // 保存すると、入力されたアドレスへ控えのメールが出て枠も埋まる。埋まっていて選び直した分は数えない
-    if (!(await allowEmailSend(input.email))) {
+    if (!(await allowEmailSend("reserve", input.email))) {
       return { success: false, error: EMAIL_SEND_LIMIT_ERROR };
     }
 

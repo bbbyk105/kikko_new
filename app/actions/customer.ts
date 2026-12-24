@@ -65,7 +65,7 @@ export async function requestLoginLink(
     };
   }
 
-  if (!(await allowEmailSend(address))) {
+  if (!(await allowEmailSend("login", address))) {
     return { success: false, error: EMAIL_SEND_LIMIT_ERROR };
   }
 

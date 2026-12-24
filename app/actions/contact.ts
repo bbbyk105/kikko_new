@@ -129,7 +129,7 @@ export async function submitContactInquiry(
   }
 
   // 控えのメールは入力されたアドレスへ送るので、他人宛に続けて送りつけられないようにする
-  if (!(await allowEmailSend(data.email))) {
+  if (!(await allowEmailSend("contact", data.email))) {
     return { success: false, error: EMAIL_SEND_LIMIT_ERROR };
   }
 
