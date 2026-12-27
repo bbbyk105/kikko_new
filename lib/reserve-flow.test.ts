@@ -3,6 +3,7 @@ import {
   canNavigateToStep,
   formatSelectedTime,
   isDateTimeReady,
+  parsePeopleCount,
   previousStep,
   reserveTypeLabel,
   stepNumberOf,
@@ -106,5 +107,21 @@ describe("buildReservationInput", () => {
     );
     expect(input.peopleCount).toBeNull();
     expect(input.time).toBe("10:00");
+  });
+  it.each(["visitor", "coworking", "kids", "meeting"])("人数が要らない種別（%s）では、残っている人数を送らない", (type) => {
+    const input = buildReservationInput(
+      { ...data, type },
+      { date: new Date(2026, 9, 1), time: "10:00", mode: "visitor" },
+    );
+    expect(input.peopleCount).toBeNull();
+  });
+});
+
+describe("parsePeopleCount", () => {
+  it.each(["-5", "－5", "−5", "–5", "—5", "ー5", "ｰ5", "約−5名", "ー 5名"])("「%s」はマイナスに見えるので読まない", (text) => {
+    expect(parsePeopleCount(text)).toBeNull();
+  });
+  it.each(["約30名", "３０名", "メンバー30名"])("「%s」は30と読む", (text) => {
+    expect(parsePeopleCount(text)).toBe(30);
   });
 });

@@ -49,6 +49,10 @@ function PanelNoDate() {
   );
 }
 
+function PanelError() {
+  return <PanelMessage>空き状況を確認できません。</PanelMessage>;
+}
+
 function PrivateDayMessage() {
   return (
     <PanelMessage note="別の日付をお選びください。">
@@ -131,6 +135,7 @@ interface MeetingRangePanelProps {
   selectedDate: Date | undefined;
   selectedTime: string | undefined;
   loading: boolean;
+  error: boolean;
   isSelectedDayPrivate: boolean;
   range: ReturnType<typeof useMeetingRange>;
 }
@@ -139,12 +144,14 @@ export function MeetingRangePanel({
   selectedDate,
   selectedTime,
   loading,
+  error,
   isSelectedDayPrivate,
   range,
 }: MeetingRangePanelProps) {
   const renderBody = () => {
     if (!selectedDate) return <PanelNoDate />;
     if (loading) return <PanelLoading />;
+    if (error) return <PanelError />;
     if (isSelectedDayPrivate) return <PrivateDayMessage />;
     if (range.startOptions.length === 0) {
       return (
@@ -211,6 +218,7 @@ interface VisitorSlotsPanelProps {
   selectedTime: string | undefined;
   onSelectTime: (time: string) => void;
   loading: boolean;
+  error: boolean;
   isSelectedDayPrivate: boolean;
   slots: string[];
 }
@@ -220,12 +228,14 @@ export function VisitorSlotsPanel({
   selectedTime,
   onSelectTime,
   loading,
+  error,
   isSelectedDayPrivate,
   slots,
 }: VisitorSlotsPanelProps) {
   const renderBody = () => {
     if (!selectedDate) return <PanelNoDate />;
     if (loading) return <PanelLoading />;
+    if (error) return <PanelError />;
     if (isSelectedDayPrivate) return <PrivateDayMessage />;
     if (slots.length === 0) {
       return <PanelMessage>この日は予約できる時間帯がありません。別の日をお選びください。</PanelMessage>;

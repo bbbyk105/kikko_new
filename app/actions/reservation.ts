@@ -41,6 +41,8 @@ export type ReservationResult = {
 async function sendAdminReservationEmail(
   input: ReservationInput,
   reservationId: string,
+  /** 保存の直後に、ほかの予約との重なりを確かめられたか */
+  overlapChecked: boolean,
 ) {
   const from = notificationFrom();
   const to = reservationAdminTo();
@@ -58,6 +60,12 @@ async function sendAdminReservationEmail(
   const lines = [
     "以下の内容で予約がありました。",
     "",
+    ...(overlapChecked
+      ? []
+      : [
+          "【要確認】同じ日の予約との重なりを確認できませんでした。管理画面で、重なる予約がないか確認してください。",
+          "",
+        ]),
     `ID: ${reservationId}`,
     `受付日時: ${new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}`,
     "",
@@ -203,6 +211,25 @@ async function sameDayReservations(date: string): Promise<SameDayReservation[]> 
   return (data ?? []) as SameDayReservation[];
 }
 
+/**
+ * 保存した自分の予約と重なる先客がいるか。確かめられなければ "unknown"。
+ * 予約はもう保存されているので、確かめ直しの失敗をお客様への「送信失敗」にしない
+ * （送り直すと自分の予約と重なる）。一時的な失敗で重なりを見落とさないよう、もう一度だけ読み直す。
+ */
+async function recheckOverlap(
+  mine: ReservationInput & { id: string; created_at: string },
+): Promise<"free" | "taken" | "unknown"> {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const others = await sameDayReservations(mine.date);
+      return earlierWebBookingConflicts(mine, others).length > 0 ? "taken" : "free";
+    } catch (err) {
+      console.error(`createReservation: recheck failed (${attempt})`, err);
+    }
+  }
+  return "unknown";
+}
+
 export async function createReservation(
   rawInput: ReservationInput,
   humanToken?: string | null,
@@ -260,14 +287,15 @@ export async function createReservation(
 
     // ほぼ同時に同じ枠の予約が入った場合は、先に入った方を残し、後から入った自分を取り消す
     const mine = { ...input, id: data.id as string, created_at: data.created_at as string };
-    if (earlierWebBookingConflicts(mine, await sameDayReservations(input.date)).length > 0) {
+    const overlap = await recheckOverlap(mine);
+    if (overlap === "taken") {
       await withdrawReservation(input, mine.id);
       return { success: false, error: SLOT_TAKEN_ERROR };
     }
 
     // メール送信は失敗しても予約自体は成功とみなす
     if (data?.id) {
-      await sendAdminReservationEmail(input, data.id);
+      await sendAdminReservationEmail(input, data.id, overlap === "free");
       await sendCustomerReservationConfirmation(input, data.id);
     }
 

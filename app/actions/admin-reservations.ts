@@ -220,7 +220,14 @@ export async function saveReservation(
     };
 
     const { data, error } = options.id
-      ? await supabase.from("reservations").update(fields).eq("id", options.id).select("*").maybeSingle()
+      ? // 編集中にお客様がキャンセルした予約は書き換えない（変更のメールも送らない）
+        await supabase
+          .from("reservations")
+          .update(fields)
+          .eq("id", options.id)
+          .in("status", ["pending", "confirmed"])
+          .select("*")
+          .maybeSingle()
       : await supabase
           .from("reservations")
           .insert({ ...fields, status: value.status })
@@ -228,7 +235,16 @@ export async function saveReservation(
           .single();
     if (error) throw error;
     const row = data as Reservation | null;
-    if (!row) return { ok: false, reason: "invalid", error: "予約が見つかりません。" };
+    if (!row) {
+      const current = await supabase.from("reservations").select("*").eq("id", options.id).maybeSingle();
+      if (current.error) throw current.error;
+      if (!current.data) return { ok: false, reason: "invalid", error: "予約が見つかりません。" };
+      return {
+        ok: false,
+        reason: "invalid",
+        error: `この予約はすでに「${toAdminReservation(current.data as Reservation).statusLabel}」のため変更できません。画面を更新してください。`,
+      };
+    }
 
     console.info(`[admin] ${auth.email} ${options.id ? "updated" : "created"} reservation ${row.id}`);
 
