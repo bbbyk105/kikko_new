@@ -12,7 +12,7 @@ interface MonthCalendarProps {
   onSelectDate: (date: Date) => void;
   /** 受付期間外の日 */
   isOutOfRange: (day: Date) => boolean;
-  /** 空きがあり選べる日 */
+  /** 空きがあり選べる日（error のときは常に false にする） */
   canSelectDay: (day: Date) => boolean;
   loading: boolean;
   error: boolean;
@@ -113,7 +113,7 @@ export default function MonthCalendar({
               )}
             >
               <span>{format(day, "d")}</span>
-              {isCurrentMonth && !outOfRange && (
+              {isCurrentMonth && !outOfRange && !error && (
                 <span
                   className={cn(
                     "absolute bottom-1 w-1.5 h-1.5 rounded-full",

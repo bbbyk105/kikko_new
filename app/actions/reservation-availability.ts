@@ -15,6 +15,7 @@ export type ReservationCalendarAvailability = {
  * 指定期間の予約状況を取得（キャンセル以外）。
  * - 貸切: type === 'private' で終日ブロック
  * - 時間帯の占有: **会議室（meeting）のみ**。ビジター等は共有利用のため枠を埋めない。
+ * - 読めなかったときは例外にする（予約なしとして返すと、画面で全部空きに見える）
  */
 export async function getReservationAvailability(
   startDate: string,
@@ -28,10 +29,7 @@ export async function getReservationAvailability(
       .lte("date", endDate)
       .neq("status", "cancelled");
 
-    if (error) {
-      console.error("getReservationAvailability:", error);
-      return { privateDates: [], bookedTimesByDate: {} };
-    }
+    if (error) throw error;
 
     const privateSet = new Set<string>();
     const timesByDate: Record<string, Set<string>> = {};
@@ -68,6 +66,6 @@ export async function getReservationAvailability(
     };
   } catch (e) {
     console.error("getReservationAvailability:", e);
-    return { privateDates: [], bookedTimesByDate: {} };
+    throw new Error("空き状況を取得できませんでした");
   }
 }

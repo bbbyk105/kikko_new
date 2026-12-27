@@ -88,6 +88,20 @@ export function reserveTypeLabel(value: string): string {
   return reserveData.types.find((t) => t.value === value)?.label ?? "";
 }
 
+/** 人数の入力が必須の種別か（貸切・イベント） */
+export function requiresPeople(type: string): boolean {
+  return reserveData.types.find((t) => t.value === type)?.requiresPeople ?? false;
+}
+
+/**
+ * 人数の入力欄の文字を数にする（「30」「30名」「約３０名」→ 30）。
+ * 数字が無い・2つ以上ある・負の数や小数のように、1つの人数に決まらなければ null。
+ */
+export function parsePeopleCount(text: string | undefined): number | null {
+  const match = /^[^\d-]*(\d+)[^\d-]*$/.exec((text ?? "").normalize("NFKC"));
+  return match ? Number(match[1]) : null;
+}
+
 /** 選択中の日時を表示用の文字列にする（貸切は終日の表記） */
 export function formatSelectedTime(mode: BookingMode, time: string | undefined): string {
   return mode === "private" ? PRIVATE_TIME_LABEL : (time ?? "");
@@ -109,7 +123,7 @@ export function buildReservationInput(
     type: data.type,
     date: selection.date ? format(selection.date, "yyyy-MM-dd") : "",
     time: selection.mode === "private" ? null : selection.time || null,
-    peopleCount: data.numberOfPeople ? parseInt(data.numberOfPeople, 10) || null : null,
+    peopleCount: parsePeopleCount(data.numberOfPeople) || null,
     name: data.name,
     email: data.email,
     phone: data.phone || null,

@@ -4,10 +4,9 @@ import { useCallback, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
-import { reserveData } from "@/app/data/site";
+import { siteConfig } from "@/app/data/site";
 import { createReservation } from "@/app/actions/reservation";
 import type { CustomerProfile } from "@/app/actions/customer";
 import { useCustomerPrefill } from "@/app/hooks/use-customer-prefill";
@@ -17,10 +16,12 @@ import {
   buildReservationInput,
   formatSelectedTime,
   isDateTimeReady,
+  requiresPeople,
   reserveTypeLabel,
 } from "@/lib/reserve-flow";
 import type { BookingMode } from "@/lib/reservation-time";
 import type { ReserveType } from "@/lib/routes";
+import { reserveFormSchema, type ReserveFormData } from "@/lib/validation/reserve-form";
 import { FormField, fieldA11yProps, fieldClassName } from "@/app/components/ui/form-field";
 import { Turnstile, TurnstileFailedNotice, useTurnstile } from "@/app/components/ui/turnstile";
 import ReserveCalendar from "./ReserveCalendar";
@@ -29,17 +30,6 @@ import ReserveComplete from "./ReserveComplete";
 import ReserveStepIndicator from "./ReserveStepIndicator";
 import ReserveTypeStep from "./ReserveTypeStep";
 import { primaryButtonClass, secondaryButtonClass } from "./buttons";
-
-const reserveSchema = z.object({
-  name: z.string().min(1, "お名前を入力してください"),
-  email: z.string().email("正しいメールアドレスを入力してください"),
-  phone: z.string().optional(),
-  type: z.string().min(1, "利用種別を選択してください"),
-  numberOfPeople: z.string().optional(),
-  message: z.string().min(1, "お問い合わせ内容を入力してください"),
-});
-
-type ReserveFormData = z.infer<typeof reserveSchema>;
 
 const CALENDAR_COPY: Record<BookingMode, { title: string; description: string }> = {
   private: {
@@ -74,8 +64,7 @@ export default function ReserveForm({ contactInfo, initialType }: ReserveFormPro
 
   const mode = bookingModeOf(selectedType);
   const isPrivateBooking = mode === "private";
-  const needsPeople =
-    reserveData.types.find((t) => t.value === selectedType)?.requiresPeople ?? false;
+  const needsPeople = requiresPeople(selectedType);
   const typeLabel = reserveTypeLabel(selectedType);
 
   const {
@@ -87,7 +76,7 @@ export default function ReserveForm({ contactInfo, initialType }: ReserveFormPro
     formState: { errors },
     reset,
   } = useForm<ReserveFormData>({
-    resolver: zodResolver(reserveSchema),
+    resolver: zodResolver(reserveFormSchema),
     defaultValues: { type: initialType ?? "" },
   });
 
@@ -141,19 +130,25 @@ export default function ReserveForm({ contactInfo, initialType }: ReserveFormPro
     setIsSubmitting(true);
     setSubmitError(null);
 
-    const result = await createReservation(
-      buildReservationInput(data, { date: selectedDate, time: selectedTime, mode }),
-      human.token,
-    );
-
-    setIsSubmitting(false);
-    // ボット対策のトークンは1回しか使えないので、次の送信に備えて取り直す
-    human.reset();
-
-    if (result.success) {
-      steps.setStep("complete");
-    } else {
-      setSubmitError(result.error || "予約の送信に失敗しました。");
+    try {
+      const result = await createReservation(
+        buildReservationInput(data, { date: selectedDate, time: selectedTime, mode }),
+        human.token,
+      );
+      if (result.success) {
+        steps.setStep("complete");
+      } else {
+        setSubmitError(result.error || "予約の送信に失敗しました。");
+      }
+    } catch {
+      // 通信が切れたときは、予約が保存されたかどうかが分からない（保存済みなら、送り直すと自分の予約と重なる）
+      setSubmitError(
+        `通信エラーのため、送信できたか確認できませんでした。受付のメールが届いていなければ、もう一度送信するか、お電話（${siteConfig.phone}）でご確認ください。`,
+      );
+    } finally {
+      setIsSubmitting(false);
+      // ボット対策のトークンは1回しか使えないので、次の送信に備えて取り直す
+      human.reset();
     }
   };
 
@@ -364,13 +359,15 @@ export default function ReserveForm({ contactInfo, initialType }: ReserveFormPro
                   label="人数"
                   required
                   hint="着席最大80名 / スタンディング最大150名"
+                  error={errors.numberOfPeople?.message}
                 >
                   <input
                     type="text"
                     id="numberOfPeople"
                     {...register("numberOfPeople")}
-                    className={fieldClassName()}
+                    className={fieldClassName(!!errors.numberOfPeople)}
                     placeholder="例: 30名"
+                    {...fieldA11yProps("numberOfPeople", errors.numberOfPeople?.message)}
                   />
                 </FormField>
               )}

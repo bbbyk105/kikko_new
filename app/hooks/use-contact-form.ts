@@ -58,16 +58,23 @@ export function useContactForm(
       setIsSubmitting(true);
       setSubmitError(null);
 
-      const res = await submitContactInquiry(result.data, human.token);
-      setIsSubmitting(false);
-      // ボット対策のトークンは1回しか使えないので、次の送信に備えて取り直す
-      human.reset();
-
-      if (!res.success) {
-        setSubmitError(res.error);
-        return;
+      try {
+        const res = await submitContactInquiry(result.data, human.token);
+        if (res.success) {
+          setIsSubmitted(true);
+        } else {
+          setSubmitError(res.error);
+        }
+      } catch {
+        // 通信が切れたときは、届いているかどうかが分からない
+        setSubmitError(
+          "通信エラーのため、送信できたか確認できませんでした。受付のメールが届いていなければ、もう一度お試しください。",
+        );
+      } finally {
+        setIsSubmitting(false);
+        // ボット対策のトークンは1回しか使えないので、次の送信に備えて取り直す
+        human.reset();
       }
-      setIsSubmitted(true);
     },
     [values, human],
   );

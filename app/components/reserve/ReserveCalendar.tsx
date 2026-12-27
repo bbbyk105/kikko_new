@@ -68,7 +68,7 @@ function ReserveCalendar({
   });
 
   const meetingRange = useMeetingRange({
-    enabled: mode === "meeting" && !loading && !isSelectedDayPrivate,
+    enabled: mode === "meeting" && !loading && !error && !isSelectedDayPrivate,
     selectedDate,
     selectedTime,
     onSelectTime,
@@ -76,7 +76,9 @@ function ReserveCalendar({
   });
 
   const isOutOfRange = (day: Date) => isBefore(day, today) || isBefore(maxDate, day);
+  // 空き状況を確認できないときは、どの日も空きとして扱わない
   const canSelectDay = (day: Date) =>
+    !error &&
     isDayBookable(day, { mode, privateDates, bookedTimesByDate, timeSlots: reserveData.timeSlots });
 
   return (
@@ -114,6 +116,7 @@ function ReserveCalendar({
           selectedDate={selectedDate}
           selectedTime={selectedTime}
           loading={loading}
+          error={error}
           isSelectedDayPrivate={isSelectedDayPrivate}
           range={meetingRange}
         />
@@ -125,6 +128,7 @@ function ReserveCalendar({
           selectedTime={selectedTime}
           onSelectTime={onSelectTime}
           loading={loading}
+          error={error}
           isSelectedDayPrivate={isSelectedDayPrivate}
           slots={visitorSlots}
         />
