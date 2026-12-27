@@ -12,7 +12,7 @@ type Result = { key: string; data: ReservationCalendarAvailability; error: boole
  * 表示範囲（yyyy-MM-dd）の予約状況をサーバーアクションから取得する。
  * - 結果がどの範囲のものかを持っておき、今の範囲と違えば読み込み中とみなす
  *   （effect 内で loading を setState しないため）
- * - 読み込み中は前の範囲の結果を表示したままにする
+ * - 今の範囲の結果が読めているときだけ中身を返す（前の月の結果で空きを判定しない）
  * - 範囲が変わる前の結果が遅れて返ってきても反映しない
  */
 export function useReservationAvailability(rangeStart: string, rangeEnd: string) {
@@ -26,21 +26,22 @@ export function useReservationAvailability(rangeStart: string, rangeEnd: string)
         if (!cancelled) setResult({ key, data, error: false });
       })
       .catch(() => {
-        if (!cancelled) setResult((prev) => ({ key, data: prev?.data ?? EMPTY, error: true }));
+        if (!cancelled) setResult({ key, data: EMPTY, error: true });
       });
     return () => {
       cancelled = true;
     };
   }, [key, rangeStart, rangeEnd]);
 
-  const loading = result?.key !== key;
-  const data = result?.data ?? EMPTY;
+  const current = result?.key === key ? result : null;
+  const loading = !current;
+  const data = current?.data ?? EMPTY;
   const privateDates = useMemo(() => new Set(data.privateDates), [data.privateDates]);
 
   return {
     privateDates,
     bookedTimesByDate: data.bookedTimesByDate,
     loading,
-    error: !loading && !!result?.error,
+    error: !!current?.error,
   };
 }

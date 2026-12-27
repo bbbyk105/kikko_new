@@ -44,6 +44,10 @@ it("通信が切れても送信中のままにせず、知らせて、トーク�
   const updates = await submitOnce();
   expect(updates.lastIndexOf(false)).toBeGreaterThan(updates.indexOf(true));
   expect(updates).toContainEqual(expect.stringContaining("送信できたか確認できませんでした"));
+  // 控えのメールは送らない設定もあるので、メールの有無で送り直しを判断させない
+  const shown = updates.filter((value) => typeof value === "string").join();
+  expect(shown).not.toContain("メール");
+  expect(shown).toContain("もう一度送信する前に、お電話");
   expect(mockReset).toHaveBeenCalledTimes(1);
   expect(mockSetStep).not.toHaveBeenCalled();
 });

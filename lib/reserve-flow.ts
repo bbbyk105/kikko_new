@@ -93,12 +93,17 @@ export function requiresPeople(type: string): boolean {
   return reserveData.types.find((t) => t.value === type)?.requiresPeople ?? false;
 }
 
+/** マイナスに見える記号。長音「ー」は、「メンバー30名」のような言葉の終わりでなければ記号とみなす */
+const MINUS_LIKE = /[-‐-―−─━]|(?:^|[^ァ-ヺー])ー\s*\d/;
+
 /**
  * 人数の入力欄の文字を数にする（「30」「30名」「約３０名」→ 30）。
  * 数字が無い・2つ以上ある・負の数や小数のように、1つの人数に決まらなければ null。
  */
 export function parsePeopleCount(text: string | undefined): number | null {
-  const match = /^[^\d-]*(\d+)[^\d-]*$/.exec((text ?? "").normalize("NFKC"));
+  const normalized = (text ?? "").normalize("NFKC");
+  if (MINUS_LIKE.test(normalized)) return null;
+  const match = /^\D*(\d+)\D*$/.exec(normalized);
   return match ? Number(match[1]) : null;
 }
 
@@ -123,7 +128,8 @@ export function buildReservationInput(
     type: data.type,
     date: selection.date ? format(selection.date, "yyyy-MM-dd") : "",
     time: selection.mode === "private" ? null : selection.time || null,
-    peopleCount: parsePeopleCount(data.numberOfPeople) || null,
+    // 種別を選び直すと、画面に出ていない人数が残ることがある
+    peopleCount: requiresPeople(data.type) ? parsePeopleCount(data.numberOfPeople) || null : null,
     name: data.name,
     email: data.email,
     phone: data.phone || null,

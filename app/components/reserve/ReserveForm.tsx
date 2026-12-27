@@ -58,6 +58,7 @@ export default function ReserveForm({ contactInfo, initialType }: ReserveFormPro
   const [selectedType, setSelectedType] = useState<string>(initialType ?? "");
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedTime, setSelectedTime] = useState<string | undefined>();
+  const [dateAvailable, setDateAvailable] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const human = useTurnstile();
@@ -94,7 +95,8 @@ export default function ReserveForm({ contactInfo, initialType }: ReserveFormPro
   );
   useCustomerPrefill(applyProfile);
 
-  const dateTimeReady = isDateTimeReady({ date: selectedDate, time: selectedTime, mode });
+  const dateTimeReady =
+    dateAvailable && isDateTimeReady({ date: selectedDate, time: selectedTime, mode });
   const steps = useReserveSteps({
     initialStep: initialType ? "calendar" : "type",
     hasType: !!selectedType,
@@ -110,7 +112,7 @@ export default function ReserveForm({ contactInfo, initialType }: ReserveFormPro
   };
 
   const handleDateSelect = useCallback(
-    (date: Date) => {
+    (date: Date | undefined) => {
       setSelectedDate(date);
       if (!isPrivateBooking) setSelectedTime(undefined);
     },
@@ -141,9 +143,9 @@ export default function ReserveForm({ contactInfo, initialType }: ReserveFormPro
         setSubmitError(result.error || "予約の送信に失敗しました。");
       }
     } catch {
-      // 通信が切れたときは、予約が保存されたかどうかが分からない（保存済みなら、送り直すと自分の予約と重なる）
+      // 通信が切れたときは、予約が保存されたかどうかが分からない
       setSubmitError(
-        `通信エラーのため、送信できたか確認できませんでした。受付のメールが届いていなければ、もう一度送信するか、お電話（${siteConfig.phone}）でご確認ください。`,
+        `通信エラーのため、送信できたか確認できませんでした。もう一度送信する前に、お電話（${siteConfig.phone}）でご確認ください。`,
       );
     } finally {
       setIsSubmitting(false);
@@ -194,7 +196,7 @@ export default function ReserveForm({ contactInfo, initialType }: ReserveFormPro
             type: reserveTypeLabel(formData.type),
             date: selectedDateLabel,
             time: formatSelectedTime(mode, selectedTime),
-            numberOfPeople: formData.numberOfPeople,
+            numberOfPeople: needsPeople ? formData.numberOfPeople : undefined,
             message: formData.message,
           }}
           onBack={steps.back}
@@ -252,6 +254,7 @@ export default function ReserveForm({ contactInfo, initialType }: ReserveFormPro
               selectedTime={selectedTime}
               onSelectDate={handleDateSelect}
               onSelectTime={handleTimeSelect}
+              onAvailabilityChange={setDateAvailable}
               mode={mode}
             />
           </div>

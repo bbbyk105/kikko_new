@@ -1,4 +1,5 @@
 import { useCallback, useState, type ChangeEvent, type FormEvent } from "react";
+import { siteConfig } from "@/app/data/site";
 import { submitContactInquiry } from "@/app/actions/contact";
 import {
   validateContact,
@@ -68,7 +69,7 @@ export function useContactForm(
       } catch {
         // 通信が切れたときは、届いているかどうかが分からない
         setSubmitError(
-          "通信エラーのため、送信できたか確認できませんでした。受付のメールが届いていなければ、もう一度お試しください。",
+          `通信エラーのため、送信できたか確認できませんでした。お電話（${siteConfig.phone}）でご確認ください。`,
         );
       } finally {
         setIsSubmitting(false);

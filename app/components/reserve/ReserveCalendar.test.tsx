@@ -1,16 +1,23 @@
+import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { addDays, startOfDay } from "date-fns";
+import { addDays, format, startOfDay } from "date-fns";
 import { useReservationAvailability } from "@/app/hooks/use-reservation-availability";
 import type { BookingMode } from "@/lib/reservation-time";
 import ReserveCalendar from "./ReserveCalendar";
 
 jest.mock("@/app/hooks/use-reservation-availability", () => ({ useReservationAvailability: jest.fn() }));
 
-function render(mode: BookingMode, error: boolean) {
+const onAvailabilityChange = jest.fn();
+
+type State = { loading?: boolean; error?: boolean; privateDates?: string[] };
+
+function renderState(mode: BookingMode, { loading = false, error = false, privateDates = [] }: State) {
+  // 静的な描画では effect が動かないので、親への知らせだけその場で動かす
+  jest.spyOn(React, "useLayoutEffect").mockImplementation((effect) => void effect());
   jest.mocked(useReservationAvailability).mockReturnValue({
-    privateDates: new Set<string>(),
+    privateDates: new Set(privateDates),
     bookedTimesByDate: {},
-    loading: false,
+    loading,
     error,
   });
   return renderToStaticMarkup(
@@ -19,16 +26,43 @@ function render(mode: BookingMode, error: boolean) {
       selectedTime={undefined}
       onSelectDate={() => {}}
       onSelectTime={() => {}}
+      onAvailabilityChange={onAvailabilityChange}
       mode={mode}
     />,
   );
 }
+const render = (mode: BookingMode, error: boolean) => renderState(mode, { error });
+
+beforeEach(() => jest.clearAllMocks());
+afterEach(() => jest.restoreAllMocks());
 
 /** 日付のボタン（中が <span>数字</span> で始まるもの）のうち、選べるものの数 */
 const selectableDays = (html: string) =>
   (html.match(/<button[^>]*><span>\d+<\/span>/g) ?? []).filter((tag) => !tag.includes("disabled")).length;
 /** 日付の下の点（空きあり・満席） */
 const dayDots = (html: string) => (html.match(/absolute bottom-1/g) ?? []).length;
+
+describe.each<BookingMode>(["visitor", "meeting", "private"])("空き状況を読み込んでいる間（%s）", (mode) => {
+  it("空きとも満席とも表示せず、日付を選べない", () => {
+    const html = renderState(mode, { loading: true });
+    expect(html).toContain("空き状況を読み込み中");
+    expect(selectableDays(html)).toBe(0);
+    expect(dayDots(html)).toBe(0);
+  });
+});
+
+describe.each<BookingMode>(["visitor", "meeting", "private"])("選んだ日で進めるか（%s）", (mode) => {
+  const tomorrow = format(addDays(startOfDay(new Date()), 1), "yyyy-MM-dd");
+  it.each<[string, State, boolean]>([
+    ["読み込み中", { loading: true }, false],
+    ["取得に失敗", { error: true }, false],
+    ["選んだ日が貸切", { privateDates: [tomorrow] }, false],
+    ["空きを確認できた", {}, true],
+  ])("%s", (_, state, expected) => {
+    renderState(mode, state);
+    expect(onAvailabilityChange).toHaveBeenLastCalledWith(expected);
+  });
+});
 
 describe.each<BookingMode>(["visitor", "meeting", "private"])("空き状況を確認できないとき（%s）", (mode) => {
   it("空きとも満席とも表示せず、日付を選べない", () => {

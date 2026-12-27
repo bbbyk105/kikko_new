@@ -39,6 +39,8 @@ it("通信が切れても送信中のままにせず、知らせて、トーク�
   // 送信中の true の後に false へ戻る
   expect(updates.lastIndexOf(false)).toBeGreaterThan(updates.indexOf(true));
   expect(updates).toContainEqual(expect.stringContaining("送信できたか確認できませんでした"));
+  // 控えのメールは送らない設定もあるので、メールの有無で送り直しを判断させない
+  expect(updates.filter((value) => typeof value === "string").join()).not.toMatch(/メール|もう一度お試し/);
   expect(reset).toHaveBeenCalledTimes(1);
 });
 
