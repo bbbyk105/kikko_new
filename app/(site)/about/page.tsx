@@ -167,7 +167,7 @@ export default function AboutPage() {
 
       <BottomCTA
         title="まずは一度、空間を体験してください。"
-        description="ビジター利用は1時間から。会議室や貸切のご予約も承ります。"
+        description="スペース利用は1時間から。会議室や貸切のご予約も承ります。"
         primaryButton={{ text: primaryActions.reserve.label, href: primaryActions.reserve.href }}
         secondaryButton={{ text: primaryActions.contact.label, href: primaryActions.contact.href }}
       />

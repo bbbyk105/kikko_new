@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle } from "lucide-react";
-import { primaryActions, siteConfig } from "@/app/data/site";
+import { CANCEL_FEE_POLICY, primaryActions, siteConfig } from "@/app/data/site";
 import { ArrowLink } from "@/app/components/ui/arrow-link";
 import type { ManagedReservation } from "@/lib/reservation-manage";
 import { secondaryButtonClass } from "../buttons";
@@ -60,7 +60,7 @@ export default function CancelSection({
     case "closed":
       return (
         <p className="text-sm text-[#6B6B6B] text-center leading-relaxed">
-          Web でのキャンセル受付は {r.cancelDeadlineLabel} で終了しました。
+          Web でのお手続きの受付は {r.cancelDeadlineLabel} で終了しました。
           <br />
           キャンセルや日時の変更は、お電話（{phoneLink}）でご連絡ください。
         </p>
@@ -70,8 +70,10 @@ export default function CancelSection({
       if (!confirming) {
         return (
           <div className="text-center">
-            <p className="text-sm text-[#6B6B6B] mb-6">
-              Web でのキャンセルは {r.cancelDeadlineLabel} まで承ります。
+            <p className="text-sm text-[#6B6B6B] mb-6 leading-relaxed">
+              Web でキャンセルのお手続きができるのは {r.cancelDeadlineLabel} までです。
+              <br />
+              それ以降のキャンセルや日時の変更は、お電話（{phoneLink}）でご連絡ください。
             </p>
             <button type="button" onClick={() => setConfirming(true)} className={secondaryButtonClass}>
               このご予約をキャンセルする
@@ -87,6 +89,12 @@ export default function CancelSection({
             <br className="hidden sm:inline" />
             あらためてご利用の際は、もう一度ご予約ください。
           </p>
+          <div className="mb-6">
+            <p className="text-sm text-[#2C2C2C] font-medium mb-2">
+              本日のキャンセル料金: {r.cancelFeeLabel}
+            </p>
+            <p className="text-[12px] text-[#6B6B6B] leading-relaxed">{CANCEL_FEE_POLICY}。</p>
+          </div>
 
           {error && (
             <p role="alert" className="mb-6 p-4 bg-[#FDF2F2] border border-[#B85C5C] text-[#B85C5C] text-sm">

@@ -1,4 +1,4 @@
-import { brandWithReading, listingName, pricingPlans, siteConfig } from "@/app/data/site";
+import { brandWithReading, listingName, priceRange, siteConfig } from "@/app/data/site";
 
 /** Google マップの埋め込み URL（!2d経度!3d緯度）から座標を取り出す。取れなければ null */
 export function coordinatesFromMapsEmbed(embedUrl: string): { latitude: number; longitude: number } | null {
@@ -27,7 +27,6 @@ export function splitJapaneseAddress(full: string): { region: string; locality: 
 export function homeStructuredData() {
   const address = splitJapaneseAddress(siteConfig.address.full);
   const geo = coordinatesFromMapsEmbed(siteConfig.googleMapsEmbed);
-  const lowestPrice = pricingPlans[0]?.price;
 
   return {
     "@context": "https://schema.org",
@@ -71,7 +70,7 @@ export function homeStructuredData() {
             closes: "18:00",
           },
         ],
-        ...(lowestPrice ? { priceRange: `${lowestPrice}〜` } : {}),
+        priceRange,
       },
       {
         "@type": "WebSite",

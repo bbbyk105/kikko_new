@@ -31,7 +31,7 @@ const infoRows = [
       <>
         {siteConfig.hours.days} {siteConfig.hours.regular}
         <span className="block text-[12px] text-[#9A9A9A] mt-1">
-          最終入館 {siteConfig.hours.lastEntry} / 会員は事前予約で{siteConfig.hours.extendedUntil}まで
+          最終入館 {siteConfig.hours.lastEntry} / 延長は利用時間終了までにご確認ください
         </span>
       </>
     ),

@@ -1,4 +1,5 @@
 import {
+  cancelFeeLabelOf,
   cancelDeadlineLabelOf,
   cancelDeadlineOf,
   cancelStateOf,
@@ -89,6 +90,16 @@ describe("toManagedReservation", () => {
       statusLabel: "予約確定",
       cancelState: "cancellable",
       cancelDeadlineLabel: "10月2日(金) 17:00",
+      cancelFeeLabel: "利用料金の50％",
     });
+  });
+});
+
+describe("cancelFeeLabelOf", () => {
+  it("3日前まで無料、2日前〜前日は50％、当日は100％（日本時間の日付で数える）", () => {
+    expect(cancelFeeLabelOf("2026-10-03", jst("2026-09-30T23:59:00"))).toBe("無料");
+    expect(cancelFeeLabelOf("2026-10-03", jst("2026-10-01T00:00:00"))).toBe("利用料金の50％");
+    expect(cancelFeeLabelOf("2026-10-03", jst("2026-10-02T16:59:00"))).toBe("利用料金の50％");
+    expect(cancelFeeLabelOf("2026-10-03", jst("2026-10-03T00:00:00"))).toBe("利用料金の100％");
   });
 });

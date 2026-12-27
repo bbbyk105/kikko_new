@@ -39,6 +39,8 @@ export type ManagedReservation = {
   cancelState: CancelState;
   /** 例: 10月2日(金) 17:00 */
   cancelDeadlineLabel: string;
+  /** 今キャンセルした場合の料金。例: 利用料金の50％ */
+  cancelFeeLabel: string;
 };
 
 export type ManageReservationResult =
@@ -59,6 +61,14 @@ export function cancelDeadlineOf(date: string): Date {
 
 export function cancelDeadlineLabelOf(date: string): string {
   return formatInTimeZone(cancelDeadlineOf(date), JST, "M月d日(E) HH:mm", { locale: ja });
+}
+
+/** 今キャンセルした場合の料金（CANCEL_FEE_POLICY の決まり。日本時間の日付で数える） */
+export function cancelFeeLabelOf(date: string, now: Date = new Date()): string {
+  const today = formatInTimeZone(now, JST, "yyyy-MM-dd");
+  const daysLeft = (Date.parse(date) - Date.parse(today)) / 86_400_000;
+  if (daysLeft >= 3) return "無料";
+  return daysLeft >= 1 ? "利用料金の50％" : "利用料金の100％";
 }
 
 export function cancelStateOf(
@@ -98,5 +108,6 @@ export function toManagedReservation(
     statusLabel: RESERVATION_STATUS_LABEL[row.status] ?? row.status,
     cancelState: cancelStateOf(row, now),
     cancelDeadlineLabel: cancelDeadlineLabelOf(row.date),
+    cancelFeeLabel: cancelFeeLabelOf(row.date, now),
   };
 }

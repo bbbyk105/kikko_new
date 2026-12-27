@@ -10,7 +10,7 @@ import { faqStructuredData } from "@/lib/structured-data";
 export const metadata: Metadata = pageMetadata(
   "/faq",
   "よくあるご質問",
-  `富士市吉原の${brandWithReading}のよくあるご質問。営業時間、ビジター利用、会員プラン、イベント利用、住所登録についてお答えします。`,
+  `富士市吉原の${brandWithReading}のよくあるご質問。営業時間、スペース利用、会員プラン、イベント利用、住所登録についてお答えします。`,
 );
 
 export default function FaqPage() {
